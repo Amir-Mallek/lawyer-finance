@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Client - {{ client.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">{{ client.name }}</h1>
+    <p class="text-muted mb-0">{{ client.phone or '-' }} | {{ client.email or '-' }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('clients.edit_client', client_id=client.id) }}" class="btn btn-outline-secondary">Modifier</a>
+    <a href="{{ url_for('clients.list_clients') }}" class="btn btn-outline-primary">Retour clients</a>
+  </div>
+</div>
+
+{% if client.notes %}
+<div class="alert alert-light border">{{ client.notes }}</div>
+{% endif %}
+
+<ul class="nav nav-pills mb-3" id="finance-tabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link {% if active_section != 'expenses' %}active{% endif %}" id="installments-tab" data-bs-toggle="pill" data-bs-target="#installments-panel" type="button" role="tab">Acomptes</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link {% if active_section == 'expenses' %}active{% endif %}" id="expenses-tab" data-bs-toggle="pill" data-bs-target="#expenses-panel" type="button" role="tab">Dépenses</button>
+  </li>
+</ul>
+
+<div class="tab-content" id="finance-tabs-content">
+  <div class="tab-pane fade {% if active_section != 'expenses' %}show active{% endif %}" id="installments-panel" role="tabpanel" aria-labelledby="installments-tab" tabindex="0">
+    {% include 'partials/installment_panel.html' %}
+  </div>
+  <div class="tab-pane fade {% if active_section == 'expenses' %}show active{% endif %}" id="expenses-panel" role="tabpanel" aria-labelledby="expenses-tab" tabindex="0">
+    {% include 'partials/expense_panel.html' %}
+  </div>
+</div>
+{% endblock %}

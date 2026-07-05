@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau client{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Nouveau client</h1>
+
+<form method="post" class="card shadow-sm">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nom *</label>
+        <input type="text" name="name" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Téléphone</label>
+        <input type="text" name="phone" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">E-mail</label>
+        <input type="email" name="email" class="form-control">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" rows="4" class="form-control"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer d-flex justify-content-end gap-2">
+    <a href="{{ url_for('clients.list_clients') }}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

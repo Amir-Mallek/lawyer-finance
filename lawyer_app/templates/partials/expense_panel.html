@@ -1,0 +1,144 @@
+<div class="card shadow-sm mb-3">
+  <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <div class="text-muted">Solde dépense actuel</div>
+      <div class="display-6 text-warning fw-bold">{{ expense_current_total|money }}</div>
+    </div>
+    <button
+      class="btn btn-danger"
+      data-bs-toggle="modal"
+      data-bs-target="#closeExpenseModal"
+      {% if not open_expense_cycle %}disabled{% endif %}
+    >
+      Marquer comme payé
+    </button>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header fw-semibold">Ajouter une dépense</div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('expenses.add_expense', client_id=client.id) }}" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Montant *</label>
+        <input type="number" step="0.01" min="0.01" name="amount" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Date *</label>
+        <input type="date" name="date" value="{{ today }}" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Note</label>
+        <input type="text" name="note" class="form-control" maxlength="255">
+      </div>
+      <div class="col-12 d-grid d-md-flex justify-content-md-end">
+        <button type="submit" class="btn btn-warning">Ajouter dépense</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header fw-semibold">Cycle ouvert - Mouvements</div>
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Montant</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if open_expense_cycle and open_expense_cycle.expenses %}
+          {% for row in open_expense_cycle.expenses %}
+          <tr>
+            <td>{{ row.date|display_date }}</td>
+            <td>{{ row.amount|money }}</td>
+            <td>{{ row.note or '-' }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="3" class="text-center py-4 text-muted">Aucune dépense dans le cycle ouvert.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="accordion" id="expenseHistoryAccordion">
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#expenseHistory">
+        Historique des cycles dépense ({{ closed_expense_cycles|length }})
+      </button>
+    </h2>
+    <div id="expenseHistory" class="accordion-collapse collapse" data-bs-parent="#expenseHistoryAccordion">
+      <div class="accordion-body">
+        {% if closed_expense_cycles %}
+          {% for cycle in closed_expense_cycles %}
+            <div class="border rounded p-3 mb-3">
+              <div class="d-flex flex-wrap justify-content-between mb-2">
+                <div>
+                  <strong>Ouvert:</strong> {{ cycle.opened_at|display_date }}
+                  <span class="mx-2">|</span>
+                  <strong>Clôture:</strong> {{ cycle.closed_at|display_date }}
+                </div>
+                <span class="badge text-bg-warning">Total: {{ cycle.total_amount|money }}</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Montant</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in cycle.expenses %}
+                    <tr>
+                      <td>{{ row.date|display_date }}</td>
+                      <td>{{ row.amount|money }}</td>
+                      <td>{{ row.note or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                      <td colspan="3" class="text-muted">Cycle vide.</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">Aucun cycle ferme pour le moment.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="closeExpenseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmer la clôture dépense</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2">Cette action est irréversible pour le cycle courant.</p>
+        <p class="mb-0">Total à clôturer: <strong>{{ expense_current_total|money }}</strong></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+        <form method="post" action="{{ url_for('expenses.close_expense_cycle', client_id=client.id) }}">
+          <button type="submit" class="btn btn-danger">Oui, marquer comme payé</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

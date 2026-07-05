@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Tableau de bord</h1>
+  <a href="{{ url_for('clients.new_client') }}" class="btn btn-primary">Ajouter un client</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Client</th>
+          <th>Solde acompte courant</th>
+          <th>Solde dépense courant</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="fw-semibold">{{ row.client.name }}</td>
+          <td><span class="badge text-bg-success fs-6">{{ row.installment_total|money }}</span></td>
+          <td><span class="badge text-bg-warning fs-6">{{ row.expense_total|money }}</span></td>
+          <td class="text-end">
+            <a href="{{ url_for('clients.client_detail', client_id=row.client.id) }}" class="btn btn-sm btn-outline-primary">Ouvrir</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="text-center py-4 text-muted">Aucun client pour le moment.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
